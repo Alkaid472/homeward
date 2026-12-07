@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "riverside_shelter",
+      "front_man": "riverside_desk",
+      "aliases": [
+        "riverside_shelter",
+        "riverside_desk"
+      ],
+      "url": "riverside_shelter"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

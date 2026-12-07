@@ -1,0 +1,11 @@
+{
+  "networks": [
+    {
+      "name": "riverside_shelter"
+    }
+  ],
+  "actions": {
+    "version": 1,
+    "module": "./bridge-actions.js"
+  }
+}

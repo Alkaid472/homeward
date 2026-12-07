@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Riverside Animal Shelter · Lost &amp; found (demo)</title>
+  <meta name="description" content="Found animals from Riverside, Old Town and Harbour. Fictional demo shelter for the Homeward open agentic web project.">
+  <link rel="stylesheet" href="styles.css">
+  <style>:root { --brand: #0f5c4d; }</style>
+  <script type="module" src="js/shelter-page.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <header class="top">
+    <p class="demo-banner">Fictional demo shelter in the made-up town of Brookhaven. No real animals.</p>
+    <h1>Riverside Animal Shelter</h1>
+    <p class="tagline">Found animals from Riverside, Old Town and Harbour. Serving: <span id="serves"></span>.</p>
+    <p class="agent-note">This page is an open agentic website: its agent network is published at <a href="riverside_shelter.network.json">riverside_shelter.network.json</a> (<a href="agent-manifest.json">manifest</a>), so other sites' assistants, such as <a href="https://alkaid472.github.io/homeward/">Homeward</a>, can search our found animals after their visitor agrees.</p>
+  </header>
+  <main>
+    <section aria-labelledby="animals-heading">
+      <h2 id="animals-heading">Found animals in our care</h2>
+      <div id="animals" class="animals"></div>
+    </section>
+    <section id="claim" aria-labelledby="claim-heading">
+      <h2 id="claim-heading">Reclaim your pet</h2>
+      <p id="claim-rule"></p>
+      <dl>
+        <dt>Address</dt><dd id="claim-address"></dd>
+        <dt>Opening hours</dt><dd id="claim-hours"></dd>
+        <dt>Fees</dt><dd id="claim-fees"></dd>
+      </dl>
+      <h3>Bring</h3>
+      <ul id="claim-bring"></ul>
+    </section>
+    <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">Ask Riverside Animal Shelter</h2>
+      <p>Describe the pet you lost and the assistant checks the animals in our care, or ask how to reclaim one.</p>
+      <p class="assistant-note">Your messages and this page's data go to the AI provider shown in the settings below (by default Pollinations' free model, no key needed). Never type your phone number or address into the chat.</p>
+      <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+  </main>
+  <footer><p>Part of <a href="https://github.com/Alkaid472/homeward">Homeward</a> (MIT). Demo data only.</p></footer>
+</body>
+</html>

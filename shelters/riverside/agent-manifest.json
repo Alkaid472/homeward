@@ -1,0 +1,81 @@
+{
+  "brand": "Riverside Animal Shelter Lost & Found Desk",
+  "networks": [
+    {
+      "name": "riverside_shelter",
+      "front_man": "riverside_desk",
+      "hocon": "./riverside_shelter.network.json",
+      "description": "Check whether a lost pet is among the animals in Riverside Animal Shelter's care, see when each stray hold ends, and learn how to reclaim an animal.",
+      "tags": [
+        "agentified-website",
+        "lost-and-found",
+        "animal-shelter",
+        "demo-data"
+      ],
+      "sample_queries": [
+        "I lost a medium tan male Labrador mix in Old Town on Sunday. Is he here?",
+        "Do you have any grey tabby cats?",
+        "What do I need to bring to reclaim my dog, and when are you open?",
+        "Can you hold the dog for me until Friday?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://text.pollinations.ai/openai",
+    "publisher_funded": true,
+    "mock": false,
+    "byok_router": "https://openrouter.ai/api/v1",
+    "note": "Default: Pollinations' free anonymous OpenAI-compatible endpoint (no key, rate-limited per visitor IP). Bring your own key for any provider that allows browser calls."
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls no other sites. Shares two read-only actions with every site through its action bridge."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "riverside_shelter",
+    "front_man": "riverside_desk",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#0f5c4d"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "riverside_shelter",
+        "front_man": "riverside_desk",
+        "aliases": [
+          "riverside_shelter",
+          "riverside_desk"
+        ],
+        "url": "riverside_shelter"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "search_found_animals",
+      "get_claim_info"
+    ]
+  }
+}
