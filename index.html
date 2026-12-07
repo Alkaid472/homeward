@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Homeward · lost-pet search across shelter agentic websites</title>
+  <meta name="description" content="Describe your lost pet once. Homeward asks each shelter's own agent, with your consent, which animals in its care may be yours, and tracks every stray-hold deadline.">
+  <link rel="stylesheet" href="styles.css">
+  <style>:root { --brand: #b4441b; }</style>
+  <script type="module" src="js/homeward-page.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <header class="top">
+    <p class="demo-banner">Open Agentic Web demo · the town of Brookhaven and its shelters are fictional</p>
+    <h1>Homeward</h1>
+    <p class="tagline">Your pet is missing. Shelters only hold a stray for a few days before it may be rehomed, and every shelter keeps its own list. Describe your pet once: Homeward's agent asks each shelter's own agent which animals in its care may be yours, and keeps the deadlines in order.</p>
+    <p class="agent-note">Open agentic website: <a href="agent-manifest.json">agent-manifest.json</a> · network <a href="homeward_desk.network.json">homeward_desk.network.json</a> · source <a href="https://github.com/Alkaid472/homeward">GitHub (MIT)</a></p>
+  </header>
+  <main>
+    <section class="how" aria-label="How it works">
+      <div><strong>1. One report.</strong> Fill the form or just tell the assistant. Your name and phone stay in this browser; the AI never sees them.</div>
+      <div><strong>2. Each shelter answers for itself.</strong> Each shelter publishes its own agent network. With your OK on a consent card, it runs in your browser and the shelter's own code scores its animals.</div>
+      <div><strong>3. Deadlines first.</strong> Candidates go on a checklist sorted by the date each stray hold ends.</div>
+      <div><strong>4. Poster.</strong> The AI writes the words; the page adds your number only after you confirm.</div>
+    </section>
+
+    <div class="layout">
+      <section class="card" aria-labelledby="report-heading">
+        <h2 id="report-heading">Lost-pet report</h2>
+        <form id="report-form">
+          <label>Pet's name <input name="petName" maxlength="40"></label>
+          <label>Species <select name="species"><option value="">—</option></select></label>
+          <label>Breed or type <input name="breed" maxlength="60"></label>
+          <label>Colours and markings <input name="colours" maxlength="120" placeholder="golden with a white chest"></label>
+          <label>Size <select name="size"><option value="">—</option></select></label>
+          <label>Sex <select name="sex"><option value="">—</option></select></label>
+          <label>Microchipped <select name="microchipped"><option value="">—</option><option value="yes">yes</option><option value="no">no</option></select></label>
+          <label>Last seen (district) <select name="area"><option value="">—</option></select></label>
+          <label>Date lost <input name="lostOn" type="date"></label>
+          <label class="wide">Collar, scars, other marks <input name="marks" maxlength="160"></label>
+          <fieldset>
+            <legend>Private: stays in this browser, never sent to the AI or a shelter</legend>
+            <label>Your name <input name="ownerName" maxlength="60" autocomplete="name"></label>
+            <label>Your phone (for the poster) <input name="ownerPhone" maxlength="26" autocomplete="tel"></label>
+          </fieldset>
+          <div class="wide"><button class="primary" type="submit">Save report</button> <span id="report-status" role="status"></span></div>
+        </form>
+      </section>
+
+      <section class="card" aria-labelledby="checklist-heading">
+        <h2 id="checklist-heading">Shelter checklist</h2>
+        <p class="assistant-note">Sorted by the date each stray hold ends. Only you can confirm a match, in person, with proof of ownership.</p>
+        <div id="checklist"></div>
+        <div id="poster" hidden>
+          <h2 id="poster-headline"></h2>
+          <p id="poster-text"></p>
+          <p id="poster-contact"></p>
+          <button type="button" id="print-poster" class="primary">Print poster</button>
+        </div>
+        <p><button type="button" id="clear-all" class="ghost">Delete my report from this browser</button></p>
+      </section>
+    </div>
+
+    <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">Ask Homeward</h2>
+      <p>Tell the assistant about your pet. It fills in the report, asks each shelter's agent after you agree on a card, adds candidates to the checklist and writes a poster.</p>
+      <p class="assistant-note">Your messages and the report's description (never your name or phone) go to the AI provider shown in the settings below: by default Pollinations' free model, no key needed. Shelters receive only a short description of the animal.</p>
+      <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+
+    <section aria-labelledby="shelters-heading">
+      <h2 id="shelters-heading">Shelters Homeward can ask</h2>
+      <ul id="shelter-list"></ul>
+      <p class="assistant-note">Each is a separate website on its own origin with its own agent network. Any other agentic site can call them too, and can read this list through Homeward's action bridge (<code>get_shelter_directory</code>).</p>
+    </section>
+  </main>
+  <footer><p>Homeward · MIT licence · browser runtime from cognizant-ai-labs/agentic-web (Apache-2.0) · demo data only</p></footer>
+</body>
+</html>

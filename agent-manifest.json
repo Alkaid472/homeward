@@ -1,0 +1,87 @@
+{
+  "brand": "Homeward Lost-Pet Desk",
+  "networks": [
+    {
+      "name": "homeward_desk",
+      "front_man": "homeward_desk",
+      "hocon": "./homeward_desk.network.json",
+      "description": "Describe your lost pet once; Homeward asks each shelter's own agent, with your consent, which animals in its care may be yours, lists them by stray-hold deadline, and makes a LOST poster without the AI ever seeing your phone number.",
+      "tags": [
+        "agentified-website",
+        "lost-and-found",
+        "animal-welfare",
+        "social-good"
+      ],
+      "sample_queries": [
+        "I lost my dog Biscuit in Old Town on Sunday: medium, golden with a white chest, male Labrador mix, microchipped. Can you check the shelters?",
+        "Which candidate is most urgent, and what do I need to bring to reclaim him?",
+        "Make a LOST poster for Biscuit.",
+        "Can you ask the shelter to hold him until Friday?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://text.pollinations.ai/openai",
+    "publisher_funded": true,
+    "mock": false,
+    "byok_router": "https://openrouter.ai/api/v1",
+    "note": "Default: Pollinations' free anonymous OpenAI-compatible endpoint (no key, rate-limited per visitor IP). Bring your own key for any provider that allows browser calls."
+  },
+  "allowed_peers": [
+    "https://riverside-shelter-demo.surge.sh",
+    "https://northgate-animal-care.surge.sh"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only the shelter sites in allowed_peers, each after the visitor agrees on a consent card, plus page-local actions."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "homeward_desk",
+    "front_man": "homeward_desk",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#b4441b"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "homeward_desk",
+        "front_man": "homeward_desk",
+        "aliases": [
+          "homeward_desk"
+        ],
+        "url": "homeward_desk"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_shelter_directory",
+      "get_lost_pet_report",
+      "update_lost_pet_report",
+      "add_to_checklist",
+      "remove_from_checklist",
+      "make_poster"
+    ]
+  }
+}

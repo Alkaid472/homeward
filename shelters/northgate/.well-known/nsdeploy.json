@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "northgate_animal_care",
+      "front_man": "northgate_desk",
+      "aliases": [
+        "northgate_animal_care",
+        "northgate_desk"
+      ],
+      "url": "northgate_animal_care"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

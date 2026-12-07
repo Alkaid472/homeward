@@ -1,0 +1,4 @@
+shelters/*/runtime/
+.surge/
+CNAME
+node_modules/
