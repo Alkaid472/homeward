@@ -45,7 +45,7 @@ clinic's or neighbourhood board's agent can find which shelter networks exist.
 | --- | --- |
 | Data-only network, Neuro SAN HOCON → resolved JSON | `homeward_desk.hocon` → `homeward_desk.network.json` (2 agents: `homeward_desk`, `poster_writer`); shelters: `shelters/*/*.hocon` |
 | `agent-manifest.json`, `links.json`, CORS | each site root; shelters send `Access-Control-Allow-Origin: *` (surge `CORS` file), GitHub Pages sends it by default |
-| Browser runtime | `runtime/` (the agentify-website skill's runtime from cognizant-ai-labs/agentic-web, unchanged, Apache-2.0) |
+| Browser runtime | `runtime/` (the agentify-website skill's runtime from cognizant-ai-labs/agentic-web, Apache-2.0) with two small patches marked `Homeward patch`: partner networks run one at a time, and a 429 from the router is retried up to 3 times |
 | Pluggable inference | default router: Pollinations' free OpenAI-compatible endpoint, no key (`llm_router.publisher_funded`, nothing is billed to anyone); visitor BYOK through the settings panel (OpenRouter by default, any CORS-enabled OpenAI-compatible router) |
 | Grounded capability via registered site actions | Homeward: 6 `website_*` actions (read / write / irreversible); shelters: 2 reads, also shared through `bridge/` |
 | Load a named network from a second origin after consent | Homeward → Riverside and Northgate, each behind a consent card; `allowed_peers` closed list |
@@ -67,12 +67,13 @@ and `SURGE_TOKEN`). GitHub Pages serves Homeward from the repo root.
 
 ## Tests
 
-`node --test "tests/*.test.mjs"` runs 16 tests with the real runtime and a scripted
+`node --test "tests/*.test.mjs"` runs 17 tests with the real runtime and a scripted
 model (no LLM calls): matching and hold-deadline rules, refusal of bad input, that the
 assistant can neither write nor read the owner's contact details, checklist ordering and
 link pinning, the poster's phone rule, validation of all three published networks, and
-two scripted agent runs through `runAgent` (report → checklist; poster declined vs.
-confirmed).
+three scripted agent runs through `runAgent` (report → checklist; poster declined vs.
+confirmed; a shelter's own agent answering from its code), each checked against the free
+router's request-size limit.
 
 ## Files
 
@@ -86,7 +87,7 @@ confirmed).
 
 - Demo data: there is no real shelter feed yet. A real shelter would replace
   `js/shelter-data.js` with its own intake list; nothing else changes.
-- The default free model is rate-limited per visitor IP; with heavy use, add your own key.
+- The default free model (Pollinations, no key) answers one request at a time per visitor IP and takes at most 16,000 characters per request, so the networks are kept small (no CRUSE generative UI; tests assert every request stays under 14,000 characters). With heavy use, add your own key.
 - The runtime runs `write` actions (report fields, checklist rows) without a dialog; they
   only change what the visitor sees on the page and can undo there.
 - Static hosting only: no background alerts when a new animal arrives (tab-scoped, spec §1.1).

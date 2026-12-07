@@ -201,7 +201,8 @@ export async function buildToolTable(ctx, spec, chain, parentSpan) {
       const name = safeName(parseExternalAgent(ref, ctx.baseOrigin).agentName);
       const host = hostOfUrl(ref);
       const label = ctx.network.linkLabels?.[ref] || name;
-      toolByName.set(name, { kind: "remote", url: ref, label });
+      // Homeward patch: partner networks run one at a time (free routers allow one request per visitor).
+      toolByName.set(name, { kind: "remote", url: ref, label, parallelSafe: false });
       toolSchemas.push(schemaFor(name, { description: `Hand off to the ${label} network. Provide a natural-language request.` }));
     } else if (c.kind === "link") {
       // A dangling HOCON reference remains callable. Resolution is deferred until

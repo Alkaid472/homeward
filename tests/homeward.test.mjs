@@ -41,7 +41,7 @@ test("Riverside's code finds the Labrador mix as a strong match", () => {
   assert.equal(result.candidates[0].intakeDate, "2026-12-07");
   assert.equal(result.candidates[0].strayHoldEnds, "2026-12-12");
   // A cat, a rabbit and a black shepherd are not offered.
-  assert.ok(result.candidates.every((c) => c.species === "dog"));
+  assert.ok(result.candidates.every((c) => c.id !== "RAS-2039" && c.id !== "RAS-2042"));
   assert.ok(!result.candidates.some((c) => c.id === "RAS-2038"));
 });
 
@@ -170,6 +170,10 @@ test("scripted run: report update and checklist write go through the page's own 
   assert.equal(page.checklist[0].animalId, "RAS-2041");
   // The model saw the report but never the phone number.
   assert.ok(!JSON.stringify(model.calls).includes("0912"));
+  // Every model request fits the free default router's 16,000-character limit.
+  for (const call of model.calls) {
+    assert.ok(JSON.stringify(call).length < 14000, `request is ${JSON.stringify(call).length} characters`);
+  }
   // The shelters are offered as partner tools, next to the local poster writer.
   const names = model.toolNames(0);
   for (const tool of ["poster_writer", "riverside_shelter", "northgate_animal_care", "website_make_poster"]) {
@@ -195,4 +199,28 @@ test("scripted run: declining the poster dialog changes nothing", async () => {
   await runAgent(ctx2, ctx2.frontMan, "Make a poster", null, []);
   assert.equal(page.poster.contact, "Call 0912 345 678");
   assert.ok(!JSON.stringify(confirmedModel.calls).includes("0912"));
+});
+
+test("scripted run: a shelter's own agent answers from its code, within the request limit", async () => {
+  const config = await json("../shelters/riverside/riverside_shelter.network.json");
+  const network = new AgentNetwork(config, "riverside_shelter");
+  const registry = new ActionRegistry();
+  const { registerActions } = await import("../shelters/riverside/site-actions.js");
+  const scope = { base: "https://riverside-shelter-demo.surge.sh", network: "riverside_shelter" };
+  await registerActions({ register: registry.register.bind(registry, scope) });
+  const model = new ScriptedModel([
+    { tool: "website_search_found_animals", arguments: LOST_DOG },
+    { text: "RAS-2041 may be your dog." },
+  ]);
+  const ctx = {
+    network, manifest: await json("../shelters/riverside/agent-manifest.json"), actions: registry,
+    baseOrigin: scope.base, displayOrigin: "riverside-shelter-demo.surge.sh", trace: new TraceBus(),
+    isTop: true, frontMan: network.findFrontMan(), history: [], llm: model, confirmWebsiteActions: async () => true,
+  };
+  await runAgent(ctx, ctx.frontMan, "Lost dog: medium golden male Labrador, Old Town, lost 2026-12-06. Any matches?", null, []);
+  const results = model.toolResults(1);
+  assert.match(JSON.stringify(results), /RAS-2041/);
+  for (const call of model.calls) {
+    assert.ok(JSON.stringify(call).length < 14000, `request is ${JSON.stringify(call).length} characters`);
+  }
 });

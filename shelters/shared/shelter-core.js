@@ -243,17 +243,10 @@ export function searchFoundAnimals(shelter, input, today) {
         why: result.reasons,
         differences: result.conflicts,
         id: animal.id,
-        species: animal.species,
-        description: animal.description,
-        colours: animal.colours,
-        size: animal.size,
-        sex: animal.sex,
-        breedGuess: animal.breedGuess,
-        foundArea: animal.foundArea,
+        description: `${animal.breedGuess}, ${animal.colours}, ${animal.size} ${animal.sex}, found in ${animal.foundArea}. ${animal.description}`,
         intakeDate: animal.intakeDate,
         strayHoldEnds: animal.strayHoldEnds,
         strayHoldDaysLeft: animal.strayHoldDaysLeft,
-        status: animal.status,
         microchip: animal.microchip,
         page: animal.page,
       });
@@ -264,8 +257,7 @@ export function searchFoundAnimals(shelter, input, today) {
     ok: true,
     shelter: shelter.name,
     checkedOn: todayText(today),
-    animalsInCare: shelter.animals.length,
-    candidates: candidates.slice(0, 5),
+        candidates: candidates.slice(0, 3),
     note: candidates.length
       ? "Scores come from the shelter's matching code. Only the owner can confirm a match, in person, with proof of ownership."
       : "No animal in care matches this description today. New animals arrive daily, so check again tomorrow.",

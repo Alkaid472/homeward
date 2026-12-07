@@ -67,8 +67,6 @@ export class HomewardPage {
       report: publicReport(this.report),
       checklist: this.checklist.map((row) => ({ ...row, daysLeft: Math.max(Math.round((Date.parse(`${row.strayHoldEnds}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86400000), 0) })),
       poster: this.poster ? { headline: this.poster.headline, text: this.poster.text, made: true } : { made: false },
-      shelters: SHELTER_DIRECTORY,
-      page: "https://alkaid472.github.io/homeward/",
     };
   }
 
@@ -84,7 +82,7 @@ export class HomewardPage {
     if (!result.ok) return result;
     this.report = result.report;
     this.save();
-    return { ok: true, report: publicReport(this.report) };
+    return { ok: true, saved: Object.keys(changes || {}), missingForSearch: publicReport(this.report).missingForSearch };
   }
 
   addCandidate(row) {
@@ -92,7 +90,7 @@ export class HomewardPage {
     if (!result.ok) return result;
     this.checklist = result.checklist;
     this.save();
-    return { ok: true, checklist: this.getState().checklist };
+    return { ok: true, added: row.animalId, rowsOnChecklist: this.checklist.length };
   }
 
   removeCandidate(shelter, animalId) {

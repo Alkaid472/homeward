@@ -123,12 +123,23 @@ export class LlmClient {
       if (hostOf(this.baseUrl) === "api.anthropic.com") {
         headers["anthropic-dangerous-direct-browser-access"] = "true";
       }
-      const resp = await fetch(`${this.baseUrl}/chat/completions`, {
-        method: "POST",
-        headers,
-        body: JSON.stringify(body),
-        signal,
-      });
+      // Homeward patch: a model request has not started when the router answers 429
+      // (Pollinations' free API serves one request at a time per visitor), so wait and
+      // send it again, at most three more times. Other errors are not retried.
+      let resp;
+      for (let attempt = 0; ; attempt += 1) {
+        resp = await fetch(`${this.baseUrl}/chat/completions`, {
+          method: "POST",
+          headers,
+          body: JSON.stringify(body),
+          signal,
+        });
+        if (resp.status !== 429 || attempt >= 3) break;
+        const wait = Math.min(Number(resp.headers.get("Retry-After")) || 4, 20) * 1000;
+        this.trace?.update(span, { retryAfter429: wait });
+        await new Promise((resolve) => setTimeout(resolve, wait));
+        signal?.throwIfAborted?.();
+      }
       if (!resp.ok) {
         const txt = await resp.text().catch(() => "");
         // A publisher-funded router's plain-text refusal (its free allowance is used
