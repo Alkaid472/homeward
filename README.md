@@ -87,7 +87,7 @@ router's request-size limit.
 
 - Demo data: there is no real shelter feed yet. A real shelter would replace
   `js/shelter-data.js` with its own intake list; nothing else changes.
-- The default free model (Pollinations, no key) answers one request at a time per visitor IP and takes at most 16,000 characters per request, so the networks are kept small (no CRUSE generative UI; tests assert every request stays under 14,000 characters). With heavy use, add your own key.
+- The default free model (Pollinations, no key) answers one request every 45 seconds per visitor IP (100 a day) and takes at most 16,000 characters per request. A two-shelter search is about 9 model replies, so it takes roughly 6 to 7 minutes on the free model and a few seconds with your own key (AI model settings). The desk is tuned for few replies: one report call per turn and one checklist call for all candidates. Requests stay small so the networks are kept small (no CRUSE generative UI; tests assert every request stays under 14,000 characters). With heavy use, add your own key.
 - The runtime runs `write` actions (report fields, checklist rows) without a dialog; they
   only change what the visitor sees on the page and can undo there.
 - Static hosting only: no background alerts when a new animal arrives (tab-scoped, spec §1.1).

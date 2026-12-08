@@ -18,7 +18,7 @@ class SiteActions {
     });
     actions.register({
       name: "update_lost_pet_report",
-      description: "Fill in or correct description fields of the visible report. The site refuses contact details. Returns the report or ok false with a reason.",
+      description: "Fill in or correct description fields of the visible report. The site refuses contact details. Returns today's date, the whole report and the checklist, or ok false with a reason.",
       effect: "write",
       inputSchema: {
         type: "object",
@@ -40,22 +40,34 @@ class SiteActions {
     });
     actions.register({
       name: "add_to_checklist",
-      description: "Add one candidate from a shelter's answer to the visible checklist (sorted by hold end date). Use only IDs, dates and links the shelter gave.",
+      description: "Add every candidate from a shelter's answer to the visible checklist in one call (sorted by hold end date). Use only IDs, dates and links the shelter gave.",
       effect: "write",
       inputSchema: {
         type: "object",
         additionalProperties: false,
-        required: ["shelter", "animalId", "match", "strayHoldEnds"],
+        required: ["candidates"],
         properties: {
-          shelter: { type: "string", enum: SHELTER_DIRECTORY.map((entry) => entry.name) },
-          animalId: { type: "string", minLength: 4, maxLength: 10 },
-          match: { type: "string", enum: ["strong", "possible"] },
-          strayHoldEnds: { type: "string", format: "date" },
-          page: { type: "string", maxLength: 200 },
-          why: { type: "string", maxLength: 200 },
+          candidates: {
+            type: "array",
+            minItems: 1,
+            maxItems: 8,
+            items: {
+              type: "object",
+              additionalProperties: false,
+              required: ["shelter", "animalId", "match", "strayHoldEnds"],
+              properties: {
+                shelter: { type: "string", enum: SHELTER_DIRECTORY.map((entry) => entry.name) },
+                animalId: { type: "string", minLength: 4, maxLength: 10 },
+                match: { type: "string", enum: ["strong", "possible"] },
+                strayHoldEnds: { type: "string", format: "date" },
+                page: { type: "string", maxLength: 200 },
+                why: { type: "string", maxLength: 200 },
+              },
+            },
+          },
         },
       },
-      execute: (args) => App.page.addCandidate(args),
+      execute: (args) => App.page.addCandidates(args.candidates),
     });
     actions.register({
       name: "remove_from_checklist",

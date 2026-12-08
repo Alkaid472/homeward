@@ -82,7 +82,8 @@ export class HomewardPage {
     if (!result.ok) return result;
     this.report = result.report;
     this.save();
-    return { ok: true, saved: Object.keys(changes || {}), missingForSearch: publicReport(this.report).missingForSearch };
+    const state = this.getState();
+    return { ok: true, saved: Object.keys(changes || {}), missingForSearch: state.report.missingForSearch, today: state.today, report: state.report, checklist: state.checklist };
   }
 
   addCandidate(row) {
@@ -91,6 +92,19 @@ export class HomewardPage {
     this.checklist = result.checklist;
     this.save();
     return { ok: true, added: row.animalId, rowsOnChecklist: this.checklist.length };
+  }
+
+  /** Add several candidates at once; each row passes the same rules as addCandidate. */
+  addCandidates(rows) {
+    const added = [];
+    const refused = [];
+    for (const row of rows || []) {
+      const result = this.addCandidate(row);
+      if (result.ok) added.push(row.animalId);
+      else refused.push({ animalId: row?.animalId, reason: result.reason });
+    }
+    if (!added.length) return { ok: false, reason: refused[0]?.reason || "No candidates given.", refused };
+    return { ok: true, added, refused, rowsOnChecklist: this.checklist.length };
   }
 
   removeCandidate(shelter, animalId) {

@@ -160,7 +160,7 @@ test("scripted run: report update and checklist write go through the page's own 
   const model = new ScriptedModel([
     { tool: "website_get_lost_pet_report", arguments: {} },
     { tool: "website_update_lost_pet_report", arguments: { petName: "Biscuit", species: "dog", colours: "golden with a white chest", size: "medium", sex: "male", area: "Old Town", lostOn: "2026-12-06", microchipped: true } },
-    { tool: "website_add_to_checklist", arguments: { shelter: "Riverside Animal Shelter", animalId: "RAS-2041", match: "strong", strayHoldEnds: "2026-12-12", why: "tan, white chest, male, Old Town" } },
+    { tool: "website_add_to_checklist", arguments: { candidates: [{ shelter: "Riverside Animal Shelter", animalId: "RAS-2041", match: "strong", strayHoldEnds: "2026-12-12", why: "tan, white chest, male, Old Town" }] } },
     { text: "Saved. RAS-2041 at Riverside may be Biscuit; its stray hold ends 2026-12-12." },
   ]);
   const ctx = await homewardContext(model, page, async () => true);
