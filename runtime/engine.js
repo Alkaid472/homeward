@@ -551,7 +551,9 @@ export class Engine {
           maxCallsPerPeer: 1,
           agentCalls: 0,
           maxAgentCalls: 24,
-          deadline: Date.now() + 90_000,
+          // Homeward patch: free routers take ~45 s per reply and consent cards wait for the
+          // visitor, so a two-shelter query needs minutes, not the upstream 90 s.
+          deadline: Date.now() + 600_000,
         },
       });
       const message = interactionMessage(userText, interaction);
