@@ -119,7 +119,12 @@ export class HomewardPage {
 
   /** The poster's read-only check, used by the confirmation dialog and by makePoster. */
   checkPoster(args) {
-    return checkPoster(this.report, args);
+    const check = checkPoster(this.report, args);
+    // A repeated call must not ask the visitor twice for a poster that is already up.
+    if (check.ok && this.poster && this.poster.headline === check.poster.headline && this.poster.text === check.poster.text) {
+      return { ok: false, reason: "This poster is already on the page; nothing more to do.", field: "headline" };
+    }
+    return check;
   }
 
   makePoster(args) {

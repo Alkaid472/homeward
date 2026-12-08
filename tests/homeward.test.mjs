@@ -198,6 +198,8 @@ test("scripted run: declining the poster dialog changes nothing", async () => {
   const ctx2 = await homewardContext(confirmedModel, page, async () => true);
   await runAgent(ctx2, ctx2.frontMan, "Make a poster", null, []);
   assert.equal(page.poster.contact, "Call 0912 345 678");
+  // The same poster again is refused before any dialog opens.
+  assert.equal(page.checkPoster({ headline: "LOST DOG", text: "Golden dog, Old Town." }).ok, false);
   assert.ok(!JSON.stringify(confirmedModel.calls).includes("0912"));
 });
 
