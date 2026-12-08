@@ -123,25 +123,32 @@ export class LlmClient {
       if (hostOf(this.baseUrl) === "api.anthropic.com") {
         headers["anthropic-dangerous-direct-browser-access"] = "true";
       }
-      // Homeward patch: a model request has not started when the router answers 429
-      // (Pollinations' free API serves one request at a time per visitor), so wait and
-      // send it again, at most three more times. Other errors are not retried.
+      // Homeward patch: a model request has not started when the router answers 429, or
+      // 402 with "Retry after Ns" (Pollinations' free API serves one reply every 45 s per
+      // visitor), so wait and send it again, at most six more times. A daily limit and
+      // other errors are not retried.
       let resp;
+      let retryBody = null;
       for (let attempt = 0; ; attempt += 1) {
+        retryBody = null;
         resp = await fetch(`${this.baseUrl}/chat/completions`, {
           method: "POST",
           headers,
           body: JSON.stringify(body),
           signal,
         });
-        if (resp.status !== 429 || attempt >= 3) break;
-        const wait = Math.min(Number(resp.headers.get("Retry-After")) || 4, 20) * 1000;
-        this.trace?.update(span, { retryAfter429: wait });
+        if ((resp.status !== 429 && resp.status !== 402) || attempt >= 6) break;
+        retryBody = await resp.text().catch(() => "");
+        const hinted = /retry after (\d+)\s*s/i.exec(retryBody);
+        if (resp.status === 402 && !hinted) break;
+        const seconds = Number(resp.headers.get("Retry-After")) || (hinted ? Number(hinted[1]) + 1 : 4);
+        const wait = Math.min(seconds, 60) * 1000;
+        this.trace?.update(span, { retryAfter: wait, httpStatus: resp.status });
         await new Promise((resolve) => setTimeout(resolve, wait));
         signal?.throwIfAborted?.();
       }
       if (!resp.ok) {
-        const txt = await resp.text().catch(() => "");
+        const txt = retryBody ?? await resp.text().catch(() => "");
         // A publisher-funded router's plain-text refusal (its free allowance is used
         // up, say) is written for the visitor, so show it as it is. The trace keeps the
         // status, and an empty body falls back to the usual message.
